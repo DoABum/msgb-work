@@ -26,6 +26,10 @@
   .bar button:hover { background:#f3f4f6; }
   .bar button.primary { background:var(--accent); color:#fff; border-color:var(--accent); font-weight:700; }
   .bar button.primary:hover { background:#1e40af; }
+  .bar button:disabled { opacity:.6; cursor:progress; }
+  .send { margin:10px 0 0; font-size:14px; font-weight:600; }
+  .send:empty { display:none; }
+  .send.wait { color:#1d4ed8; } .send.ok { color:#047857; } .send.err { color:#b91c1c; }
   #check { margin-top:12px; background:#fff; border:1px solid #e5e7eb; border-left-width:4px; border-radius:10px; padding:10px 14px; font-size:13.5px; line-height:1.65; }
   #check.ok { border-color:#10b981; background:#f0fdf4; color:#065f46; }
   #check.warn { border-color:#f59e0b; background:#fffbeb; color:#92400e; }
@@ -179,13 +183,14 @@
     <h1>2027학년도 업무 분장 희망원 작성</h1>
     <ul class="guide">
       <li>아래 양식의 빈칸을 입력한 뒤 <b>[인쇄하기]</b>로 출력하고, <b>서명(또는 날인)</b>하여 제출해 주세요. (A4 1장)</li>
-      <li>입력한 내용은 이 컴퓨터의 브라우저에만 자동 저장되며, 서버로 전송되지 않습니다.</li>
+      <li id="privacyNote">입력한 내용은 이 컴퓨터의 브라우저에만 자동 저장되며, 서버로 전송되지 않습니다.</li>
       <li>인쇄가 필요하므로 <b>PC(크롬·엣지)</b>에서 작성해 주세요.</li>
     </ul>
     <div class="bar">
       <button class="primary" id="btnPrint" type="button">인쇄하기</button>
       <button id="btnReset" type="button">처음부터 다시 입력</button>
     </div>
+    <p id="sendStatus" class="send" role="status" aria-live="polite"></p>
   </div>
   <div id="check"></div>
 </div>
@@ -625,7 +630,45 @@
   }
   fields.forEach(f => { f.addEventListener('input', onChange); f.addEventListener('change', onChange); });
 
-  $('#btnPrint').addEventListener('click', () => { setDate(); calc(); validate(); window.print(); });
+  // ---------- 인쇄 + 구글 시트 전송 ----------
+  // Apps Script 웹 앱 주소(…/exec). 비워 두면 전송 없이 인쇄만 함. 설정 방법은 README 참고.
+  const SHEET_URL = 'https://script.google.com/macros/s/AKfycbyhahX209nNHzoqalbngCHvmHBz1UI_esJtYchuYNVM2w57jxpB88U0wmuqKveSpkgMsQ/exec';
+  if (SHEET_URL) $('#privacyNote').innerHTML = '작성 중인 내용은 이 컴퓨터의 브라우저에 자동 저장됩니다. <b>[인쇄하기]를 누르면 입력 내용이 학교 구글 시트로 제출</b>됩니다. (다시 인쇄하면 최신 내용으로 바뀜)';
+  const status = $('#sendStatus');
+  const showStatus = (cls, msg) => { status.className = 'send ' + cls; status.textContent = msg; };
+
+  async function sendToSheet() {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 20000);  // Apps Script 첫 호출은 5초 이상 걸릴 수 있음
+    try {
+      // Content-Type 을 지정하지 않음(text/plain) → 브라우저 사전 확인(CORS preflight) 없이 전송
+      const res = await fetch(SHEET_URL, { method: 'POST', body: JSON.stringify(collect()), signal: ctrl.signal });
+      const r = await res.json();
+      if (!r.ok) throw new Error(r.error || '저장 실패');
+      return r;
+    } finally { clearTimeout(timer); }
+  }
+
+  $('#btnPrint').addEventListener('click', async () => {
+    setDate(); calc(); validate();
+    const btn = $('#btnPrint');
+    if (SHEET_URL) {
+      if (!$('[name=name]').value.trim()) {
+        showStatus('err', '성명을 입력해야 학교 구글 시트로 제출됩니다. (인쇄는 진행합니다)');
+      } else if (confirm('입력한 내용이 학교 업무분장 담당자의 구글 시트로 제출되고, 이어서 인쇄 창이 열립니다.\n계속할까요?')) {
+        btn.disabled = true; showStatus('wait', '구글 시트로 제출하는 중입니다…');
+        try {
+          const r = await sendToSheet();
+          showStatus('ok', r.updated ? '✔ 제출 완료 (이전에 제출한 내용을 최신 내용으로 바꿨습니다)' : '✔ 제출 완료');
+        } catch (e) {
+          showStatus('err', '⚠ 구글 시트 제출에 실패했습니다. 잠시 후 [인쇄하기]를 다시 눌러 주세요. (인쇄는 진행합니다)');
+        } finally { btn.disabled = false; }
+      } else {
+        return; // 취소하면 제출도 인쇄도 하지 않음
+      }
+    }
+    window.print();
+  });
   $('#btnReset').addEventListener('click', () => {
     if (!confirm('입력한 내용을 모두 지우고 처음부터 다시 입력할까요?')) return;
     try { localStorage.removeItem(KEY); } catch (e) {}
