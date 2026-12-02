@@ -616,7 +616,7 @@
     $('#nameEcho').textContent = $('[name=name]').value;
   }
 
-  // ---------- 입력 점검 (경고만, 제출을 막지 않음) ----------
+  // ---------- 입력 점검 (순위·보직 드롭다운이 미완성이면 [인쇄하기]에서 제출·인쇄를 막음) ----------
   function dup(arr) { const v = arr.filter(Boolean); return new Set(v).size !== v.length; }
   function validate() {
     $$('.bad').forEach(e => e.classList.remove('bad'));
@@ -650,8 +650,10 @@
       box.className = 'ok'; box.innerHTML = '✔ 필수 순위가 모두 채워졌습니다. 인쇄 후 서명하여 제출해 주세요.';
     } else {
       box.className = 'warn';
-      box.innerHTML = '⚠ 확인이 필요한 항목 (순위를 비우면 학교장에 위임한 것으로 간주됩니다)<ul>' + msgs.map(m => `<li>${m}</li>`).join('') + '</ul>';
+      box.innerHTML = '⚠ 확인이 필요한 항목 (빨간 칸의 순위 선택을 모두 마쳐야 제출·인쇄할 수 있습니다)<ul>' + msgs.map(m => `<li>${m}</li>`).join('') + '</ul>';
     }
+    // 빨간 표시된 드롭다운(순위·보직 선택) 목록 → 하나라도 있으면 제출·인쇄 막음
+    return { msgs, badSelects: $$('#paper select.bad') };
   }
 
   function onChange(e) {
@@ -710,7 +712,17 @@
   window.addEventListener('afterprint', () => { stampedByButton = false; });
 
   $('#btnPrint').addEventListener('click', async () => {
-    setDate(); calc(); validate();
+    setDate(); calc();
+    const { msgs, badSelects } = validate();
+    if (badSelects.length) {
+      // 순위·보직 드롭다운이 비었거나 겹치면 제출도 인쇄도 하지 않음
+      const ddMsgs = msgs.filter(m => !m.startsWith('1. 성명'));
+      showStatus('err', '빨간 칸의 순위 선택을 마쳐야 제출·인쇄할 수 있습니다.');
+      alert('아래 항목의 선택을 마쳐야 제출·인쇄할 수 있습니다.\n\n' + ddMsgs.map(m => '· ' + m).join('\n'));
+      badSelects[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+      badSelects[0].focus({ preventScroll: true });
+      return;
+    }
     const btn = $('#btnPrint');
     let online = '';  // 일시 옆에 붙는 온라인 제출 상태
     if (SHEET_URL) {
