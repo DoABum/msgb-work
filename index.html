@@ -36,6 +36,16 @@
   .consent .agree { display:flex; align-items:center; gap:8px; margin-top:10px; padding:10px 12px; border-radius:10px; background:#fff; border:1px solid #d1d5db; font-size:14px; font-weight:700; cursor:pointer; }
   .consent .agree input { width:18px; height:18px; accent-color:var(--accent); cursor:pointer; }
   .consent .agree:has(input:checked) { border-color:var(--accent); background:#eff6ff; }
+  .dlg { border:0; border-radius:16px; padding:22px 24px 18px; max-width:440px; box-shadow:0 20px 50px rgba(0,0,0,.25); font-family:var(--font); color:var(--ink); }
+  .dlg::backdrop { background:rgba(17,24,39,.45); }
+  .dlg h2 { font-size:17px; margin:0 0 10px; }
+  .dlg p { font-size:14px; line-height:1.65; margin:0 0 8px; color:#374151; }
+  .dlg p.q { font-weight:700; color:var(--ink); margin-top:12px; }
+  .dlg-btns { display:flex; gap:8px; justify-content:flex-end; margin-top:16px; }
+  .dlg-btns button { font:inherit; font-size:14px; padding:10px 16px; border-radius:10px; border:1px solid #d1d5db; background:#fff; cursor:pointer; }
+  .dlg-btns button:hover { background:#f3f4f6; }
+  .dlg-btns button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700; }
+  .dlg-btns button.primary:hover { background:#1e40af; }
   .send { margin:10px 0 0; font-size:14px; font-weight:600; }
   .send:empty { display:none; }
   .send.wait { color:#1d4ed8; } .send.ok { color:#047857; } .send.err { color:#b91c1c; }
@@ -205,6 +215,15 @@
       </table>
       <label class="agree"><input type="checkbox" id="consent"> 위 내용을 확인하였으며, 개인정보 수집·이용에 동의합니다.</label>
     </section>
+    <dialog id="consentDlg" class="dlg" aria-labelledby="dlgTitle">
+      <h2 id="dlgTitle">개인정보 수집·이용에 동의하지 않으셨습니다</h2>
+      <p>동의하지 않으면 온라인(구글 시트)으로 제출되지 않으며, 인쇄한 희망원을 제출하고 <b>교무기획부에 직접 오셔서 희망 자료를 작성</b>해 주셔야 합니다.</p>
+      <p class="q">그래도 동의하지 않으시겠습니까?</p>
+      <div class="dlg-btns">
+        <button type="button" id="dlgRefuse">동의하지 않고 인쇄</button>
+        <button type="button" id="dlgAgree" class="primary">동의하고 제출</button>
+      </div>
+    </dialog>
     <div class="bar">
       <button class="primary" id="btnPrint" type="button">인쇄하기</button>
       <button id="btnReset" type="button">처음부터 다시 입력</button>
@@ -668,17 +687,39 @@
     } finally { clearTimeout(timer); }
   }
 
+  // 동의하지 않은 채 [인쇄하기]를 누르면 띄우는 선택 창 → 'agree' | 'refuse' | 'cancel'
+  function askConsent() {
+    const dlg = $('#consentDlg');
+    return new Promise(resolve => {
+      const done = v => { dlg.close(); resolve(v); };
+      $('#dlgAgree').onclick = () => done('agree');
+      $('#dlgRefuse').onclick = () => done('refuse');
+      dlg.oncancel = e => { e.preventDefault(); done('cancel'); };  // Esc
+      dlg.showModal();
+      $('#dlgAgree').focus();
+    });
+  }
+
   $('#btnPrint').addEventListener('click', async () => {
     setDate(); calc(); validate();
     const btn = $('#btnPrint');
     if (SHEET_URL) {
+      let agreedNow = false;
       if (!$('#consent').checked) {
-        // 동의하지 않음: 시트로 보내지 않고 인쇄만 진행
+        const choice = await askConsent();
+        if (choice === 'cancel') return;               // Esc: 아무것도 하지 않음
+        if (choice === 'agree') {                       // 동의하고 제출 → 체크 후 제출 진행
+          $('#consent').checked = true;
+          $('#consent').dispatchEvent(new Event('change'));
+          agreedNow = true;
+        }
+      }
+      if (!$('#consent').checked) {
+        // 비동의: 시트로 보내지 않고 그대로 인쇄
         showStatus('err', '개인정보 수집·이용에 동의하지 않아 구글 시트로 제출되지 않았습니다. 인쇄한 희망원을 제출하고, 교무기획부에 직접 오셔서 희망 자료를 작성해 주세요.');
-        alert('개인정보 수집·이용에 동의하지 않아 온라인(구글 시트)으로 제출되지 않습니다.\n\n인쇄한 희망원을 제출하고, 교무기획부에 직접 오셔서 희망 자료를 작성해 주세요.\n(확인을 누르면 인쇄 창이 열립니다)');
       } else if (!$('[name=name]').value.trim()) {
         showStatus('err', '성명을 입력해야 학교 구글 시트로 제출됩니다. (인쇄는 진행합니다)');
-      } else if (confirm('입력한 내용이 학교 업무분장 담당자의 구글 시트로 제출되고, 이어서 인쇄 창이 열립니다.\n계속할까요?')) {
+      } else if (agreedNow || confirm('입력한 내용이 학교 업무분장 담당자의 구글 시트로 제출되고, 이어서 인쇄 창이 열립니다.\n계속할까요?')) {
         btn.disabled = true; showStatus('wait', '구글 시트로 제출하는 중입니다…');
         try {
           const r = await sendToSheet();
