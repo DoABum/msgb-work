@@ -112,6 +112,8 @@
   .foot { margin-top:5mm; font-size:13px; font-weight:600; }
   .foot .l1 { text-align:center; letter-spacing:.05em; }
   .foot .l2 { text-align:right; margin-top:4mm; }
+  .stamp { margin-top:5mm; padding-top:1.5mm; border-top:1px solid #d1d5db; text-align:right; font-size:10px; color:#4b5563; }
+  .stamp:empty { display:none; }
   .foot .l3 { font-size:17px; font-weight:800; letter-spacing:.4em; margin-top:4mm; text-align:center; }
 
   /* ---------- 화면 분할: 왼쪽 참고자료 / 오른쪽 양식 ---------- */
@@ -428,6 +430,7 @@
     <div class="l2">제출교사 : <span class="sign" id="nameEcho"></span> (서명 또는 인)</div>
     <div class="l3">미 사 강 변 중 학 교 장 귀 하</div>
   </div>
+  <div class="stamp" id="submitStamp"></div>
 </div>
 </div>
 </main>
@@ -700,9 +703,22 @@
     });
   }
 
+  // ---------- 인쇄물 맨 아래 제출 일시 ----------
+  const pad = n => String(n).padStart(2, '0');
+  let stampedByButton = false;
+  function setStamp(note) {
+    const d = new Date();
+    const t = `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}. ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    $('#submitStamp').textContent = `제출 일시: ${t}` + (note ? `  ·  ${note}` : '');
+  }
+  // 버튼 대신 Ctrl+P로 인쇄해도 일시는 찍힘
+  window.addEventListener('beforeprint', () => { if (!stampedByButton) setStamp(''); });
+  window.addEventListener('afterprint', () => { stampedByButton = false; });
+
   $('#btnPrint').addEventListener('click', async () => {
     setDate(); calc(); validate();
     const btn = $('#btnPrint');
+    let online = '';  // 일시 옆에 붙는 온라인 제출 상태
     if (SHEET_URL) {
       let agreedNow = false;
       if (!$('#consent').checked) {
@@ -717,20 +733,25 @@
       if (!$('#consent').checked) {
         // 비동의: 시트로 보내지 않고 그대로 인쇄
         showStatus('err', '개인정보 수집·이용에 동의하지 않아 구글 시트로 제출되지 않았습니다. 인쇄한 희망원을 제출하고, 교무기획부에 직접 오셔서 희망 자료를 작성해 주세요.');
+        online = '온라인 미제출(개인정보 수집·이용 비동의)';
       } else if (!$('[name=name]').value.trim()) {
         showStatus('err', '성명을 입력해야 학교 구글 시트로 제출됩니다. (인쇄는 진행합니다)');
+        online = '온라인 미제출(성명 미입력)';
       } else if (agreedNow || confirm('입력한 내용이 학교 업무분장 담당자의 구글 시트로 제출되고, 이어서 인쇄 창이 열립니다.\n계속할까요?')) {
         btn.disabled = true; showStatus('wait', '구글 시트로 제출하는 중입니다…');
         try {
           const r = await sendToSheet();
           showStatus('ok', r.updated ? '✔ 제출 완료 (이전에 제출한 내용을 최신 내용으로 바꿨습니다)' : '✔ 제출 완료');
+          online = '온라인 제출 완료';
         } catch (e) {
           showStatus('err', '⚠ 구글 시트 제출에 실패했습니다. 잠시 후 [인쇄하기]를 다시 눌러 주세요. (인쇄는 진행합니다)');
+          online = '온라인 제출 실패';
         } finally { btn.disabled = false; }
       } else {
         return; // 취소하면 제출도 인쇄도 하지 않음
       }
     }
+    setStamp(online); stampedByButton = true;
     window.print();
   });
   $('#btnReset').addEventListener('click', () => {
