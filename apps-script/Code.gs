@@ -7,10 +7,15 @@
  *         - 액세스 권한이 있는 사용자: 모든 사용자
  *       → 배포 후 나오는 웹 앱 URL(…/exec)을 index.html 의 SHEET_URL 에 넣기
  *
- * 동작: 같은 교사(성명 + 생년월일)가 다시 인쇄하면 새 줄을 만들지 않고 기존 줄을 최신 내용으로 덮어씀.
+ * 동작: 시트 두 개에 저장
+ *   - '응답'(최종본): 교사(성명 + 생년월일)마다 한 줄. 다시 제출하면 최신 내용으로 덮어씀.
+ *   - '전체기록': 제출할 때마다 한 줄씩 계속 추가. 덮어쓰지 않음.
+ *
+ * 코드를 고친 뒤에는 배포 관리 → 편집(연필) → 버전: 새 버전 → 배포 (웹 앱 URL은 그대로)
  */
 
-const SHEET_NAME = '응답';
+const SHEET_NAME = '응답';      // 최종본 (기존 이름 유지: 이미 쌓인 자료를 그대로 씀)
+const LOG_SHEET_NAME = '전체기록';
 
 // [시트 열 제목, 사이트에서 보내는 항목 이름]
 const COLUMNS = [
@@ -67,7 +72,7 @@ function doPost(e) {
 
     const row = buildRow_(d);
     lock.waitLock(20000);
-    const sh = sheet_();
+    const sh = sheet_(SHEET_NAME);
     const values = sh.getDataRange().getValues();
     const iName = colIndex_('name'), iBirth = colIndex_('_birth'), iCount = colIndex_('_count');
     let target = -1;
@@ -77,10 +82,11 @@ function doPost(e) {
     let rowNo;
     if (target === -1) { row[iCount] = '1'; rowNo = sh.getLastRow() + 1; }
     else { row[iCount] = String((Number(values[target][iCount]) || 1) + 1); rowNo = target + 1; }
-    // 셀 서식을 '텍스트'로 지정한 뒤 기록: 전화번호 앞 0 유지, 날짜 자동 변환 방지, '='로 시작하는 입력도 수식이 되지 않음
-    const range = sh.getRange(rowNo, 1, 1, row.length);
-    range.setNumberFormat('@');
-    range.setValues([row]);
+    writeRow_(sh, rowNo, row);
+
+    // 전체기록: 항상 맨 아래에 새 줄 추가 (제출 횟수 = 그 교사의 몇 번째 제출인지)
+    const log = sheet_(LOG_SHEET_NAME);
+    writeRow_(log, log.getLastRow() + 1, row);
     return json_({ ok: true, updated: target !== -1 });
   } catch (err) {
     return json_({ ok: false, error: String(err) });
@@ -113,12 +119,21 @@ function buildRow_(d) {
   return COLUMNS.map(([, key]) => key in derived ? derived[key] : s(d[key]));
 }
 
-function sheet_() {
+// 셀 서식을 '텍스트'로 지정한 뒤 기록: 전화번호 앞 0 유지, 날짜 자동 변환 방지, '='로 시작하는 입력도 수식이 되지 않음
+function writeRow_(sh, rowNo, row) {
+  const range = sh.getRange(rowNo, 1, 1, row.length);
+  range.setNumberFormat('@');
+  range.setValues([row]);
+}
+
+function sheet_(name) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sh = ss.getSheetByName(SHEET_NAME);
-  if (!sh) sh = ss.insertSheet(SHEET_NAME);
+  let sh = ss.getSheetByName(name);
+  if (!sh) sh = ss.insertSheet(name);
   if (sh.getLastRow() === 0) {
-    sh.appendRow(COLUMNS.map(c => c[0]));
+    const headers = COLUMNS.map(c => c[0]);
+    if (name === LOG_SHEET_NAME) { headers[0] = '제출 시각'; headers[1] = '몇 번째 제출'; }
+    sh.appendRow(headers);
     sh.setFrozenRows(1);
     sh.getRange(1, 1, 1, COLUMNS.length).setFontWeight('bold').setBackground('#eef0f3');
   }
