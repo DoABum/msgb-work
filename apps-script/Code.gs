@@ -1,3 +1,6 @@
+/** @OnlyCurrentDoc */
+// ↑ 이 스크립트가 붙어 있는 시트 하나에만 접근하도록 권한을 제한
+
 /**
  * 2027학년도 업무 분장 희망원 → 구글 시트 저장 (Google Apps Script 웹 앱)
  *
@@ -16,6 +19,24 @@
 
 const SHEET_NAME = '응답';      // 최종본 (기존 이름 유지: 이미 쌓인 자료를 그대로 씀)
 const LOG_SHEET_NAME = '전체기록';
+
+// 제출 마감 일시 (한국 시간). 예: '2026-12-12 17:00'
+// 이 시각이 지나면 제출을 받지 않음. 비워 두면('') 마감 없이 계속 받음.
+const DEADLINE = '2027-01-31 17:00';
+
+// '2027-1-31 17:00', '2027-01-31 17:00', '2027. 1. 31. 17:00' 모두 인식 (한국 시간)
+function deadlineTime_() {
+  const m = String(DEADLINE).match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})\D*?(?:(\d{1,2}):(\d{2}))?\s*$/);
+  if (!m) return null;
+  const [, y, mo, d, h = '23', mi = '59'] = m;
+  return Date.UTC(+y, +mo - 1, +d, +h - 9, +mi);  // KST(UTC+9) → UTC
+}
+
+function isClosed_() {
+  if (!DEADLINE) return false;
+  const end = deadlineTime_();
+  return end !== null && Date.now() > end;
+}
 
 // [시트 열 제목, 사이트에서 보내는 항목 이름]
 const COLUMNS = [
@@ -65,6 +86,7 @@ const TEAMS_G2 = { t5: '미래교육자치', t6: '인문사회', t7: '진로진�
 function doPost(e) {
   const lock = LockService.getScriptLock();
   try {
+    if (isClosed_()) return json_({ ok: false, closed: true, error: '제출 기간이 끝났습니다.' });
     const d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     const name = String(d.name || '').trim();
     if (!name) return json_({ ok: false, error: '성명이 비어 있습니다.' });
@@ -97,7 +119,7 @@ function doPost(e) {
 
 // 브라우저에서 웹 앱 주소를 열었을 때 작동 여부 확인용
 function doGet() {
-  return json_({ ok: true, message: '업무 분장 희망원 수신 웹 앱이 작동 중입니다.' });
+  return json_({ ok: true, message: '업무 분장 희망원 수신 웹 앱이 작동 중입니다.', deadline: DEADLINE || '없음', closed: isClosed_() });
 }
 
 function buildRow_(d) {
