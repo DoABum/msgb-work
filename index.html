@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>2027학년도 업무 분장 희망원 - 미사강변중학교</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  /* 흑백 인쇄 기준: 머리칸은 옅은 회색, 안쪽 선은 가늘게, 바깥 테두리만 굵게 */
+  :root { --line:#4b5563; --frame:#111; --head:#eef0f3; --ink:#111827; --muted:#6b7280;
+          --accent:#1d4ed8; --red:#c81e1e;
+          --font:'Pretendard','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif; }
+  body { margin:0; font-family:var(--font); background:#e9ecf1; color:var(--ink); -webkit-font-smoothing:antialiased; }
+
+  /* ---------- 화면용 상단 안내 ---------- */
+  /* 화면에서는 양식을 오른쪽 폭에 맞춰 확대(--z, 스크립트가 계산). 인쇄 시에는 원래 크기 */
+  .ui { max-width:calc(190mm * var(--z, 1)); margin:0 auto; padding:20px 20px 0; box-sizing:content-box; }
+  .ui-card { background:#fff; border-radius:14px; padding:18px 20px; box-shadow:0 1px 2px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.05); }
+  .ui .eyebrow { font-size:12px; font-weight:700; color:var(--accent); letter-spacing:.08em; margin:0 0 4px; }
+  .ui h1 { font-size:21px; margin:0 0 10px; letter-spacing:-.01em; }
+  .ui ul.guide { margin:0; padding:0; list-style:none; }
+  .ui ul.guide li { font-size:13.5px; color:#374151; line-height:1.6; padding-left:14px; position:relative; }
+  .ui ul.guide li::before { content:''; position:absolute; left:2px; top:.65em; width:5px; height:5px; border-radius:50%; background:#9ca3af; }
+  .bar { display:flex; gap:8px; flex-wrap:wrap; margin:14px 0 0; }
+  .bar button { font:inherit; font-size:14.5px; padding:10px 18px; border-radius:10px; border:1px solid #d1d5db; background:#fff; color:var(--ink); cursor:pointer; transition:background .15s, border-color .15s; }
+  .bar button:hover { background:#f3f4f6; }
+  .bar button.primary { background:var(--accent); color:#fff; border-color:var(--accent); font-weight:700; }
+  .bar button.primary:hover { background:#1e40af; }
+  #check { margin-top:12px; background:#fff; border:1px solid #e5e7eb; border-left-width:4px; border-radius:10px; padding:10px 14px; font-size:13.5px; line-height:1.65; }
+  #check.ok { border-color:#10b981; background:#f0fdf4; color:#065f46; }
+  #check.warn { border-color:#f59e0b; background:#fffbeb; color:#92400e; }
+  #check ul { margin:4px 0 0; padding-left:20px; }
+  .scroll { overflow-x:auto; padding:16px 20px 32px; }
+
+  /* ---------- 종이(출력 영역) ---------- */
+  .paper { zoom:var(--z, 1); width:190mm; min-height:277mm; margin:0 auto; background:#fff; padding:9mm 8mm; border-radius:4px; box-shadow:0 1px 3px rgba(0,0,0,.08), 0 10px 30px rgba(0,0,0,.08); }
+  .paper h2 { text-align:center; font-size:23px; font-weight:800; margin:1mm 0 0; letter-spacing:.12em; }
+  .paper .title-rule { width:28mm; height:0; border-top:2px solid var(--frame); margin:3mm auto 1mm; }
+  .paper .std { text-align:right; font-weight:600; font-size:11.5px; color:#374151; margin:0 0 1.5mm; }
+  table { border-collapse:collapse; width:100%; table-layout:fixed; }
+  .paper > table { border:2px solid var(--frame); }
+  td { border:1px solid var(--line); padding:2px 5px; font-size:12px; vertical-align:middle; height:7mm; word-break:keep-all; }
+  td.h { background:var(--head); font-weight:700; text-align:center; font-size:11.5px; color:var(--ink); letter-spacing:-.01em; }
+  td.c { text-align:center; }
+  td.note { font-size:11px; line-height:1.6; vertical-align:top; padding:5px 8px; }
+  td.note p { margin:0; }
+  td.note p.n1 { padding-left:1.1em; text-indent:-1.1em; }
+  td.note p.n2 { padding-left:2.3em; text-indent:-1.2em; }
+  td.note .red, td.note .red b, td.note .red u { color:var(--red); }
+  td.note b { font-weight:700; }
+  .hint { font-size:10px; color:var(--muted); margin-top:2mm; }
+  .paper .sub { font-weight:400; font-size:10.5px; }
+  .red { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+
+  input[type=text], input[type=tel], select, textarea {
+    font: inherit; font-size:12px; color:#111; border:0; border-bottom:1px dotted #6b7280; background:transparent;
+    padding:2px 2px; outline:none; border-radius:0; min-width:0;
+  }
+  input:focus, select:focus, textarea:focus { background:#eff6ff; border-bottom-color:var(--accent); }
+  input.w100, textarea { width:100%; }
+  input.n2 { width:2.6em; text-align:center; }
+  input.n4 { width:3.6em; text-align:center; }
+  td.tight { white-space:nowrap; } td.tight input.n4 { width:3em; } td.tight input.n2 { width:2em; }
+  select { appearance:none; -webkit-appearance:none; text-align:center; text-align-last:center; padding:2px 6px; }
+  select.rk { width:3.4em; border:1px solid #9ca3af; border-radius:4px; }
+  textarea { height: 22mm; resize:none; line-height:1.5; border:0; }
+  label.rd { margin-right:6px; white-space:nowrap; cursor:pointer; }
+  .bad { background-color:#fee2e2 !important; }
+  select.bj { width:92%; border:1px solid #9ca3af; border-radius:4px; }
+  /* 화면에서 드롭다운임을 알 수 있게 ▼ 표시 (인쇄 시 제거) */
+  select.rk, select.bj { background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M0 0h10L5 6z' fill='%236b7280'/%3E%3C/svg%3E") no-repeat right 4px center / 8px 5px; padding-right:14px; cursor:pointer; }
+  select.bj:disabled { background:#f3f4f6; color:#9ca3af; border-style:dashed; }
+  .sign { display:inline-block; min-width:30mm; border-bottom:1px solid #000; text-align:center; padding:0 2mm; }
+  td.tm { padding:2px 0; font-size:10.5px; line-height:1.35; }
+  td.tm select.rk { width:92%; padding:2px 0; font-size:11px; }
+  td.gh { font-size:10.5px !important; padding:1px 0 !important; line-height:1.3; }
+  /* 안쪽 표(비담임·학년부장 추천): 바깥 칸 테두리와 겹치지 않게 가장자리 선 제거 */
+  td.inner { padding:0; height:auto; }
+  table.in td.bt { border-top:0; } table.in td.bb { border-bottom:0; }
+  table.in td.bl { border-left:0; } table.in td.br { border-right:0; }
+  /* 비담임 오른쪽 안내 칸 */
+  td.tnote { font-size:10.5px; line-height:1.45; vertical-align:middle; padding:3px 5px; word-break:keep-all; }
+  td.tnote p { margin:3px 0 0; padding-left:0.8em; text-indent:-0.8em; }
+  /* 원본의 사선 칸 */
+  td.diag { background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cline x1='0' y1='0' x2='100' y2='100' stroke='black' stroke-width='1.2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") no-repeat; background-size:100% 100%; }
+  /* 인쇄 시 '배경 그래픽' 설정을 꺼도 머리칸 색·사선이 나오도록 */
+  td.h, td.diag { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+
+  .foot { margin-top:5mm; font-size:13px; font-weight:600; }
+  .foot .l1 { text-align:center; letter-spacing:.05em; }
+  .foot .l2 { text-align:right; margin-top:4mm; }
+  .foot .l3 { font-size:17px; font-weight:800; letter-spacing:.4em; margin-top:4mm; text-align:center; }
+
+  /* ---------- 화면 분할: 왼쪽 참고자료 / 오른쪽 양식 ---------- */
+  .layout { display:grid; grid-template-columns:minmax(400px, 36%) minmax(0, 1fr); min-height:100vh; }
+  .layout.ref-off { grid-template-columns:minmax(0, 1fr); }
+  .layout.ref-off .ref { display:none; }
+  .main { min-width:0; }
+  .ref { position:sticky; top:0; height:100vh; display:flex; flex-direction:column; background:#fff; border-right:1px solid #e5e7eb; }
+  .ref-head { padding:16px 16px 10px; border-bottom:1px solid #eef0f3; }
+  .ref-top { display:flex; justify-content:space-between; align-items:center; }
+  .ref .eyebrow { font-size:14px; font-weight:700; color:var(--accent); letter-spacing:.08em; margin:0; }
+  .ref-close { font:inherit; font-size:14px; color:#4b5563; background:#f3f4f6; border:0; border-radius:8px; padding:5px 10px; cursor:pointer; }
+  .ref-close:hover { background:#e5e7eb; }
+  .ref-title { font-size:19px; margin:6px 0 4px; }
+  .ref-notice { font-size:15px; color:var(--muted); margin:0 0 10px; line-height:1.5; }
+  .ref-q { width:100%; font:inherit; font-size:16px; padding:9px 12px; border:1px solid #d1d5db; border-radius:10px; outline:none; }
+  .ref-q:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(29,78,216,.12); }
+  .ref-seg { display:flex; gap:4px; margin:10px 0 8px; background:#f3f4f6; padding:3px; border-radius:10px; }
+  .ref-seg button { flex:1; font:inherit; font-size:15px; border:0; background:transparent; padding:6px 0; border-radius:8px; cursor:pointer; color:#4b5563; }
+  .ref-seg button.on { background:#fff; color:var(--ink); font-weight:700; box-shadow:0 1px 2px rgba(0,0,0,.1); }
+  .ref-chips { display:flex; flex-wrap:wrap; gap:4px; }
+  .ref-chips button { font:inherit; font-size:14px; border:1px solid #e5e7eb; background:#fff; border-radius:999px; padding:3px 9px; cursor:pointer; color:#374151; }
+  .ref-chips button:hover { border-color:var(--accent); color:var(--accent); }
+  .ref-body { flex:1; overflow:auto; padding:4px 16px 24px; position:relative; }
+  .ref-dept h3 { position:sticky; top:0; background:#fff; z-index:1; font-size:17px; margin:0; padding:12px 0 6px; border-bottom:2px solid var(--ink); }
+  .ref-dept h3 span { font-size:14px; font-weight:500; color:var(--muted); }
+  .ref-item { padding:9px 0; border-bottom:1px solid #f0f1f3; }
+  .ref-row { display:flex; align-items:center; gap:6px; font-size:16px; }
+  .ref-no { font-size:13px; color:var(--muted); min-width:1.6em; }
+  .ref-item ul { margin:5px 0 0; padding-left:2.2em; }
+  .ref-item li { font-size:15px; color:#374151; line-height:1.55; }
+  .tag { margin-left:auto; font-size:13px; padding:1px 8px; border-radius:999px; white-space:nowrap; }
+  .tag-부장 { background:#1f2937; color:#fff; }
+  .tag-담임 { background:#e0e7ff; color:#3730a3; }
+  .tag-비담임 { background:#dcfce7; color:#166534; }
+  .tag-기타 { background:#f3f4f6; color:#4b5563; }
+  .ref mark { background:#fef08a; color:inherit; padding:0 1px; border-radius:2px; }
+  .ref-empty { font-size:15px; color:var(--muted); padding:20px 0; }
+  .ref-open { display:none; position:fixed; left:0; top:50%; transform:translateY(-50%); z-index:5; font:inherit; font-size:15px; font-weight:700;
+              writing-mode:vertical-rl; padding:12px 7px; border:0; border-radius:0 10px 10px 0; background:var(--accent); color:#fff; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.15); }
+  .layout.ref-off ~ .ref-open, .layout.ref-off .ref-open { display:block; }
+
+  /* ---------- 인쇄 ---------- */
+  @page { size: A4; margin: 8mm; }
+  @media print {
+    body { background:#fff; }
+    .ui, .scroll { padding:0; overflow:visible; }
+    .ui, .ref, .ref-open { display:none !important; }
+    .layout { display:block; min-height:0; }
+    .paper { zoom:1 !important; box-shadow:none; margin:0; padding:0; width:100%; min-height:0; }
+    input, select, textarea { border:0 !important; background:transparent !important; }
+    select.rk, select.bj { border:0 !important; background-image:none !important; padding-right:0 !important; }
+    select.bj:disabled, select.bj:has(option[value=""]:checked) { color:transparent !important; }
+    .bad { background-color:transparent !important; }
+    ::placeholder { color:transparent !important; }
+  }
+</style>
+</head>
+<body>
+<div class="layout" id="layout">
+
+<!-- ========== 왼쪽: 참고자료(업무분장표) — 화면 전용, 인쇄 안 됨 ========== -->
+<aside class="ref" id="ref" aria-label="참고자료: 업무분장표">
+  <div class="ref-head">
+    <div class="ref-top">
+      <p class="eyebrow">참고자료</p>
+      <button class="ref-close" id="refClose" type="button" title="참고자료 접기">접기 ◀</button>
+    </div>
+    <h2 class="ref-title" id="refTitle"></h2>
+    <p class="ref-notice" id="refNotice"></p>
+    <input type="search" id="refQ" class="ref-q" placeholder="업무 검색 (예: 생기부, 방송, 출결)" autocomplete="off">
+    <div class="ref-seg" id="refSeg" role="group" aria-label="구분 필터">
+      <button type="button" data-f="all" class="on">전체</button>
+      <button type="button" data-f="부장">부장</button>
+      <button type="button" data-f="담임">담임</button>
+      <button type="button" data-f="비담임">비담임</button>
+    </div>
+    <div class="ref-chips" id="refChips"></div>
+  </div>
+  <div class="ref-body" id="refBody"></div>
+</aside>
+<button class="ref-open" id="refOpen" type="button" title="참고자료 펼치기">▶ 업무분장표 보기</button>
+
+<main class="main">
+<div class="ui">
+  <div class="ui-card">
+    <p class="eyebrow">미사강변중학교</p>
+    <h1>2027학년도 업무 분장 희망원 작성</h1>
+    <ul class="guide">
+      <li>아래 양식의 빈칸을 입력한 뒤 <b>[인쇄하기]</b>로 출력하고, <b>서명(또는 날인)</b>하여 제출해 주세요. (A4 1장)</li>
+      <li>입력한 내용은 이 컴퓨터의 브라우저에만 자동 저장되며, 서버로 전송되지 않습니다.</li>
+      <li>인쇄가 필요하므로 <b>PC(크롬·엣지)</b>에서 작성해 주세요.</li>
+    </ul>
+    <div class="bar">
+      <button class="primary" id="btnPrint" type="button">인쇄하기</button>
+      <button id="btnReset" type="button">처음부터 다시 입력</button>
+    </div>
+  </div>
+  <div id="check"></div>
+</div>
+
+<div class="scroll">
+<div class="paper" id="paper">
+  <h2>2027학년도 업무 분장 희망원</h2>
+  <div class="title-rule"></div>
+  <div class="std">기준 2027. 2. 28.</div>
+
+  <table>
+    <colgroup>
+      <col style="width:14.64%"><col style="width:14.78%"><col style="width:6.63%"><col style="width:6.77%">
+      <col style="width:1.66%"><col style="width:1.66%"><col style="width:1.8%"><col style="width:6.63%">
+      <col style="width:6.77%"><col style="width:2.07%"><col style="width:2.2%"><col style="width:2.07%">
+      <col style="width:2.07%"><col style="width:6.63%"><col style="width:2.07%"><col style="width:2.2%">
+      <col style="width:9.67%"><col style="width:9.67%">
+    </colgroup>
+
+    <!-- 1,2 -->
+    <tr>
+      <td class="h">1. 성&nbsp; 명</td>
+      <td colspan="5"><input type="text" name="name" style="width:6.5em" autocomplete="off"> (
+        <label class="rd"><input type="radio" name="gender" value="남">남</label>/<label class="rd"><input type="radio" name="gender" value="여">여</label>)</td>
+      <td class="h" colspan="4">2. 생년월일</td>
+      <td colspan="8"><input type="text" class="n4" name="bY" inputmode="numeric" maxlength="4">년
+        <input type="text" class="n2" name="bM" inputmode="numeric" maxlength="2">월
+        <input type="text" class="n2" name="bD" inputmode="numeric" maxlength="2">일(만 <input type="text" class="n2" name="age" inputmode="numeric" maxlength="3" id="age">세)</td>
+    </tr>
+    <!-- 3,4 -->
+    <tr>
+      <td class="h">3. 본교 발령일<br>및 근무기간</td>
+      <td colspan="5" class="tight">본교발령일: <input type="text" class="n4" name="jY" inputmode="numeric" maxlength="4">년
+        <input type="text" class="n2" name="jM" inputmode="numeric" maxlength="2">월
+        <input type="text" class="n2" name="jD" inputmode="numeric" maxlength="2">일<br>
+        (본교근무기간: <input type="text" class="n2" name="jwY" id="jwY" inputmode="numeric" maxlength="2">년
+        <input type="text" class="n2" name="jwM" id="jwM" inputmode="numeric" maxlength="2">월)</td>
+      <td class="h" colspan="4">4. 전 임 교<br>(근무기간)</td>
+      <td colspan="8"><input type="text" name="prevSchool" style="width:10em">학교<br>
+        (근무기간: <input type="text" class="n2" name="pY" inputmode="numeric" maxlength="2">년
+        <input type="text" class="n2" name="pM" inputmode="numeric" maxlength="2">개월)</td>
+    </tr>
+    <!-- 5,6 -->
+    <tr style="height:18mm">
+      <td class="h">5. 연락처</td>
+      <td colspan="5">본인: <input type="tel" name="tel" style="width:9em"><br><br>
+        비상시 연락처: <input type="tel" name="tel2" style="width:7.5em"></td>
+      <td class="h" colspan="4">6. 교육실경력</td>
+      <td colspan="8"><input type="text" class="n2" name="eY" inputmode="numeric" maxlength="2">년
+        <input type="text" class="n2" name="eM" inputmode="numeric" maxlength="2">월
+        <div class="hint">(각종 휴직은 실경력에 포함되지 않음)</div></td>
+    </tr>
+    <!-- 7 -->
+    <tr>
+      <td class="h" rowspan="4" colspan="6" style="text-align:left;line-height:1.5"><b>7. 2027년 이전 업무 경력</b><br>: 3개년, 2026년까지 담당 업무를 적어주세요.<br><span class="sub">(ex – 교육연구부장, 1학년 담임, 교무기획부 수업계, 학생부 학생자치업무 등)</span></td>
+      <td class="diag" colspan="4"></td>
+      <td class="h" colspan="8">담당업무</td>
+    </tr>
+    <tr><td class="h" colspan="4">2024년</td><td colspan="8"><input type="text" class="w100" name="w2024"></td></tr>
+    <tr><td class="h" colspan="4">2025년</td><td colspan="8"><input type="text" class="w100" name="w2025"></td></tr>
+    <tr><td class="h" colspan="4">2026년</td><td colspan="8"><input type="text" class="w100" name="w2026"></td></tr>
+    <!-- 8,9 -->
+    <tr>
+      <td class="h" rowspan="2">8. 소지자격</td>
+      <td class="c" colspan="5">전공교과</td>
+      <td class="h" colspan="4" rowspan="2">9. 2026학년도<br>경력</td>
+      <td class="c" colspan="5">담임 또는 부서</td>
+      <td class="c" colspan="3">교과 지도 학년</td>
+    </tr>
+    <tr>
+      <td colspan="5"><input type="text" class="w100" name="major"></td>
+      <td colspan="5"><input type="text" class="w100" name="dept2026"></td>
+      <td colspan="3"><input type="text" class="w100" name="grade2026"></td>
+    </tr>
+
+    <!-- 10 -->
+    <tr>
+      <td class="h" rowspan="8" style="line-height:1.6">10.<br>2027학년도<br>업무 분장 희망</td>
+      <td class="h" rowspan="2">영역 순위</td>
+      <td class="h" colspan="6">부장</td>
+      <td class="h" colspan="6">담임</td>
+      <td class="h" colspan="4">비담임</td>
+    </tr>
+    <tr>
+      <td class="c" colspan="6">( <select class="rk area" name="rkBujang"><option></option><option>1</option><option>2</option><option>3</option></select> )순위</td>
+      <td class="c" colspan="6">( <select class="rk area" name="rkDamim"><option></option><option>1</option><option>2</option><option>3</option></select> )순위</td>
+      <td class="c" colspan="4">( <select class="rk area" name="rkBidam"><option></option><option>1</option><option>2</option><option>3</option></select> )순위</td>
+    </tr>
+
+    <tr>
+      <td class="h" rowspan="2">① 보직 교사</td>
+      <td class="c" colspan="6">1순위</td><td class="c" colspan="6">2순위</td><td class="c" colspan="4">3순위</td>
+    </tr>
+    <tr>
+      <td class="c" colspan="6"><select class="bj" name="bj1"></select></td>
+      <td class="c" colspan="6"><select class="bj" name="bj2"></select></td>
+      <td class="c" colspan="4"><select class="bj" name="bj3"></select></td>
+    </tr>
+
+    <tr>
+      <td class="h" rowspan="2">② 담임 학년</td>
+      <td class="c" colspan="6">1순위</td><td class="c" colspan="6">2순위</td><td class="c" colspan="4">3순위</td>
+    </tr>
+    <tr>
+      <td class="c" colspan="6">( <select class="rk gr" name="gr1"><option></option><option>1</option><option>2</option><option>3</option></select> ) 학년</td>
+      <td class="c" colspan="6">( <select class="rk gr" name="gr2"><option></option><option>1</option><option>2</option><option>3</option></select> ) 학년</td>
+      <td class="c" colspan="4">( <select class="rk gr" name="gr3"><option></option><option>1</option><option>2</option><option>3</option></select> ) 학년</td>
+    </tr>
+
+    <!-- ③ 비담임: 원본처럼 9개 팀 칸을 같은 너비로, 오른쪽 빈 칸은 사선 -->
+    <tr>
+      <td class="h" style="line-height:1.5">③ 비담임<br>(군별<br>3순위까지 기입)</td>
+      <td class="inner" colspan="16">
+        <table class="in">
+          <colgroup>
+            <col style="width:8.9%"><col style="width:8.9%"><col style="width:8.9%"><col style="width:8.9%">
+            <col style="width:8.35%"><col style="width:8.35%"><col style="width:8.35%"><col style="width:8.35%"><col style="width:8.35%">
+            <col>
+          </colgroup>
+          <tr>
+            <td class="c bt bl" colspan="4"><b>1군</b></td>
+            <td class="c bt" colspan="5"><b>2군</b></td>
+            <td class="tnote bt br bb" rowspan="3">
+              <b>※ 작성 방법</b>
+              <p>· 1군: 1·2·3순위를 겹치지 않게 한 번씩 선택</p>
+              <p>· 2군: 1·2·3순위를 겹치지 않게 한 번씩 선택</p>
+            </td>
+          </tr>
+          <tr style="height:18mm">
+            <td class="c tm bl">교무<br>기획</td>
+            <td class="c tm">교육<br>과정</td>
+            <td class="c tm">교육<br>연구</td>
+            <td class="c tm">학생<br>안전</td>
+            <td class="c tm">미래<br>교육<br>자치</td>
+            <td class="c tm">인문<br>사회</td>
+            <td class="c tm">진로<br>진학<br>상담</td>
+            <td class="c tm">미래<br>과학<br>정보</td>
+            <td class="c tm">예체능<br>교육</td>
+          </tr>
+          <tr>
+            <td class="c tm bl bb"><select class="rk g1" name="t1" data-team="교무기획"><option></option><option>1</option><option>2</option><option>3</option></select></td>
+            <td class="c tm bb"><select class="rk g1" name="t2" data-team="교육과정"><option></option><option>1</option><option>2</option><option>3</option></select></td>
+            <td class="c tm bb"><select class="rk g1" name="t3" data-team="교육연구"><option></option><option>1</option><option>2</option><option>3</option></select></td>
+            <td class="c tm bb"><select class="rk g1" name="t4" data-team="학생안전"><option></option><option>1</option><option>2</option><option>3</option></select></td>
+            <td class="c tm bb"><select class="rk g2" name="t5" data-team="미래교육자치"><option></option><option>1</option><option>2</option><option>3</option></select></td>
+            <td class="c tm bb"><select class="rk g2" name="t6" data-team="인문사회"><option></option><option>1</option><option>2</option><option>3</option></select></td>
+            <td class="c tm bb"><select class="rk g2" name="t7" data-team="진로진학상담"><option></option><option>1</option><option>2</option><option>3</option></select></td>
+            <td class="c tm bb"><select class="rk g2" name="t8" data-team="미래과학정보"><option></option><option>1</option><option>2</option><option>3</option></select></td>
+            <td class="c tm bb"><select class="rk g2" name="t9" data-team="예체능교육"><option></option><option>1</option><option>2</option><option>3</option></select></td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+
+    <!-- 학년부장 추천: 학년마다 [라벨 | 빈칸 | 빈칸], 부장·담임·비담임 칸과 같은 3등분 -->
+    <tr>
+      <td class="h">2027학년도<br>학년부장 추천</td>
+      <td class="inner" colspan="16">
+        <table class="in">
+          <colgroup>
+            <col style="width:8.4%"><col style="width:13.6%"><col style="width:13.6%">
+            <col style="width:8.4%"><col style="width:11.25%"><col style="width:11.25%">
+            <col style="width:8.4%"><col style="width:12.55%"><col>
+          </colgroup>
+          <tr>
+            <td class="h gh bt bl bb">1학년<br>부장</td>
+            <td class="c bt bb" colspan="2"><input type="text" class="w100" name="rec1" style="text-align:center"></td>
+            <td class="h gh bt bb">2학년<br>부장</td>
+            <td class="c bt bb" colspan="2"><input type="text" class="w100" name="rec2" style="text-align:center"></td>
+            <td class="h gh bt bb">3학년<br>부장</td>
+            <td class="c bt br bb" colspan="2"><input type="text" class="w100" name="rec3" style="text-align:center"></td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+
+    <!-- 주의점 -->
+    <tr>
+      <td class="h" style="line-height:1.6">* 업무 분장<br>작성 시 주의점</td>
+      <td class="note" colspan="17">
+        <p class="n1">1. 업무분장 희망</p>
+        <p class="n2">① 보직교사, 기획부(비담임), 학년부(담임) <b>모두 1순위부터 3순위까지 채워서 작성</b></p>
+        <p class="n2">② <b>1지망~3지망을 채워서 작성하지 않을 경우 학교장에 위임한 것으로 간주함.</b></p>
+        <p class="n1">2. 본 업무분장원은 교내 인사 참고자료로 본인의 희망을 우선 고려하나, 학교 교육과정 운영상 필요하다고 판단될 경우 인사자문위원회의 자문을 구하여 학교장이 임명할 수 있음.(보직교사, 담임, 비담임 임명)</p>
+        <p class="n1 red">3. <b>휴직예정, 전보내신서 제출한</b> 경우도 <b>제출</b>함.(단, <u>학교만기, 지역만기, TO감 미제출</u>)</p>
+      </td>
+    </tr>
+    <!-- 특이사항 -->
+    <tr>
+      <td colspan="18" style="vertical-align:top;height:24mm"><b>▪ 특이사항 :</b>
+        <textarea name="memo" style="height:19mm"></textarea></td>
+    </tr>
+  </table>
+
+  <div class="foot">
+    <div class="l1" id="printDate"></div>
+    <div class="l2">제출교사 : <span class="sign" id="nameEcho"></span> (서명 또는 인)</div>
+    <div class="l3">미 사 강 변 중 학 교 장 귀 하</div>
+  </div>
+</div>
+</div>
+</main>
+</div>
+
+<script src="bunjang-data.js"></script>
+<script>
+// ---------- 참고자료 패널 ----------
+(function () {
+  const D = window.BUNJANG;
+  const $ = s => document.querySelector(s);
+  const layout = $('#layout');
+  const OPEN_KEY = 'misa-workplan-ref-open';
+  // 양식을 오른쪽 영역 폭에 맞춰 확대 (좌우 여백 20px씩, 1~2배)
+  const PAPER_PX = 190 / 25.4 * 96;  // 190mm
+  function fit() {
+    const avail = document.querySelector('.main').clientWidth - 40;
+    const z = Math.max(1, Math.min(2, avail / PAPER_PX));
+    document.documentElement.style.setProperty('--z', z.toFixed(3));
+  }
+  const setOpen = on => { layout.classList.toggle('ref-off', !on); fit(); try { localStorage.setItem(OPEN_KEY, on ? '1' : '0'); } catch (e) {} };
+  $('#refClose').addEventListener('click', () => setOpen(false));
+  $('#refOpen').addEventListener('click', () => setOpen(true));
+  let saved = null; try { saved = localStorage.getItem(OPEN_KEY); } catch (e) {}
+  setOpen(saved !== '0');
+  new ResizeObserver(fit).observe(document.querySelector('.main'));
+  window.addEventListener('resize', fit);
+  fit();
+
+  if (!D) { $('#refBody').innerHTML = '<p class="ref-empty">참고자료 파일(bunjang-data.js)을 불러오지 못했습니다.</p>'; return; }
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const kind = note => {
+    const n = (note || '').replace(/\s/g, '');
+    if (n === '부장') return '부장';
+    if (n.includes('비담임')) return '비담임';
+    if (n.includes('담임') || n.includes('댬임')) return '담임';
+    return '기타';
+  };
+  $('#refTitle').textContent = D.title;
+  $('#refNotice').textContent = D.notice;
+  $('#refChips').innerHTML = D.depts.map((d, i) => `<button type="button" data-i="${i}">${esc(d.dept)}</button>`).join('');
+
+  let filter = 'all', q = '';
+  function hl(text) {
+    const t = esc(text);
+    if (!q) return t;
+    const re = new RegExp(esc(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+    return t.replace(re, m => `<mark>${m}</mark>`);
+  }
+  function render() {
+    const ql = q.toLowerCase();
+    let shown = 0;
+    const html = D.depts.map((d, i) => {
+      const rows = d.items.filter(it => {
+        if (filter !== 'all' && kind(it.note) !== filter) return false;
+        if (!ql) return true;
+        return [d.dept, it.role, it.note, ...it.work].join(' ').toLowerCase().includes(ql);
+      });
+      if (!rows.length) return '';
+      shown += rows.length;
+      return `<section class="ref-dept" id="ref-d${i}">
+        <h3>${esc(d.dept)}${d.count ? ` <span>${d.count}명</span>` : ''}</h3>
+        ${rows.map(it => {
+          const k = kind(it.note);
+          return `<article class="ref-item">
+            <div class="ref-row"><span class="ref-no">${esc(it.no || '–')}</span><b>${hl(it.role)}</b>
+              ${it.note ? `<span class="tag tag-${k}">${esc(it.note)}</span>` : ''}</div>
+            <ul>${it.work.map(w => `<li>${hl(w)}</li>`).join('')}</ul>
+          </article>`;
+        }).join('')}
+      </section>`;
+    }).join('');
+    $('#refBody').innerHTML = html || '<p class="ref-empty">검색 결과가 없습니다.</p>';
+  }
+  $('#refQ').addEventListener('input', e => { q = e.target.value.trim(); render(); });
+  $('#refSeg').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    filter = b.dataset.f;
+    document.querySelectorAll('#refSeg button').forEach(x => x.classList.toggle('on', x === b));
+    render();
+  });
+  $('#refChips').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const sec = document.getElementById('ref-d' + b.dataset.i);
+    // 섹션 위치를 목록 상자 기준으로 계산해 부서 제목이 맨 위에 오도록 이동
+    const body = $('#refBody');
+    if (sec) body.scrollTo({ top: sec.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop, behavior: 'smooth' });
+  });
+  render();
+})();
+</script>
+<script>
+(function () {
+  const KEY = 'misa-workplan-2027-v1';
+  const BASE = new Date(2027, 1, 28); // 기준 2027.2.28.
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const fields = $$('#paper [name]');
+
+  // ---------- 보직교사 드롭다운 ----------
+  // 보직 목록: 비담임 부서 부장 + 학년부장 (학교 사정에 맞게 이 배열만 고치면 됨)
+  const BOJIK = ['교무기획부장', '교육과정부장', '교육연구부장', '학생안전부장',
+    '미래교육자치부장', '인문사회부장', '진로진학상담부장', '미래과학정보부장', '예체능교육부장',
+    '1학년부장', '2학년부장', '3학년부장'];
+  const NONE = '희망하지 않음';
+  const bjSel = ['bj1', 'bj2', 'bj3'].map(n => $(`[name=${n}]`));
+  bjSel.forEach(s => {
+    s.innerHTML = '<option value="">선택</option>' +
+      BOJIK.map(v => `<option>${v}</option>`).join('') + `<option>${NONE}</option>`;
+  });
+  // 앞 순위에서 '희망하지 않음'을 고르면 뒤 순위는 비우고 입력을 막음
+  function bjLock() {
+    let stop = false;
+    bjSel.forEach(s => {
+      s.disabled = stop;
+      if (stop) s.value = '';
+      if (s.value === NONE) stop = true;
+    });
+  }
+
+  // ---------- 출력 날짜 (오늘 날짜, 인쇄 직전에도 갱신) ----------
+  function setDate() {
+    const d = new Date();
+    $('#printDate').textContent = `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`;
+  }
+  window.addEventListener('beforeprint', setDate);
+
+  // ---------- 저장 / 불러오기 ----------
+  function collect() {
+    const o = {};
+    fields.forEach(f => {
+      if (f.type === 'radio') { if (f.checked) o[f.name] = f.value; }
+      else o[f.name] = f.value;
+    });
+    return o;
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ ...collect(), _manual: manual })); } catch (e) {} }
+  function load() {
+    let o = {};
+    try { o = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+    if (o._manual) Object.assign(manual, o._manual);
+    fields.forEach(f => {
+      if (!(f.name in o)) return;
+      if (f.type === 'radio') f.checked = (f.value === o[f.name]);
+      else f.value = o[f.name];
+    });
+  }
+
+  // ---------- 자동 계산 (수정 가능) ----------
+  const num = v => { const n = parseInt(v, 10); return isNaN(n) ? null : n; };
+  // 직접 고친 계산값은 유지: 만 나이(age), 본교근무기간(jw)
+  // 직접 고치면 manual=true, 원본 날짜(생년월일·발령일)를 다시 고치면 자동 계산으로 돌아감
+  const manual = { age: false, jw: false };
+  const SRC = { bY: 'age', bM: 'age', bD: 'age', jY: 'jw', jM: 'jw', jD: 'jw' };
+  const OUT = { age: 'age', jwY: 'jw', jwM: 'jw' };
+
+  // 본교근무기간: 발령일 ~ 기준일(2027.2.28.) 당일 포함.
+  // 꽉 찬 개월 수를 센 뒤, 남은 일수가 15일 이상이면 1개월 올림, 15일 미만이면 버림.
+  // 예) 2024.3.1. → 3년 0월 / 2024.9.14. → 2년 6월(남은 15일 올림) / 2024.9.16. → 2년 5월(13일 버림)
+  function workMonths(y, m, d) {
+    const DAY = 86400000;
+    const end = Date.UTC(BASE.getFullYear(), BASE.getMonth(), BASE.getDate() + 1); // 2027.3.1. 0시 (2.28. 포함)
+    const start = Date.UTC(y, m - 1, d);
+    if (start >= end) return 0;
+    const anniv = k => { // 발령일로부터 k개월 되는 날 (말일 보정: 1.31.+1개월 → 2월 말일)
+      const last = new Date(Date.UTC(y, m - 1 + k + 1, 0)).getUTCDate();
+      return Date.UTC(y, m - 1 + k, Math.min(d, last));
+    };
+    let k = (BASE.getFullYear() - y) * 12 + (BASE.getMonth() + 1 - m) + 1;
+    while (k > 0 && anniv(k) > end) k--;
+    const rest = Math.round((end - anniv(k)) / DAY);
+    return rest >= 15 ? k + 1 : k;
+  }
+
+  function calc() {
+    const g = n => num($(`[name=${n}]`).value);
+    const bY = g('bY'), bM = g('bM'), bD = g('bD');
+    if (!manual.age && bY && bM && bD && String(bY).length === 4) {
+      let age = BASE.getFullYear() - bY;
+      if ((BASE.getMonth() + 1) < bM || ((BASE.getMonth() + 1) === bM && BASE.getDate() < bD)) age--;
+      if (age >= 0 && age < 100) $('#age').value = age;
+    }
+    const jY = g('jY'), jM = g('jM'), jD = g('jD');
+    if (!manual.jw && jY && jM && jD && String(jY).length === 4 && jM <= 12 && jD <= 31) {
+      const months = workMonths(jY, jM, jD);
+      $('#jwY').value = Math.floor(months / 12); $('#jwM').value = months % 12;
+    }
+    $('#nameEcho').textContent = $('[name=name]').value;
+  }
+
+  // ---------- 입력 점검 (경고만, 제출을 막지 않음) ----------
+  function dup(arr) { const v = arr.filter(Boolean); return new Set(v).size !== v.length; }
+  function validate() {
+    $$('.bad').forEach(e => e.classList.remove('bad'));
+    const msgs = [];
+    const mark = (els) => els.forEach(e => e.classList.add('bad'));
+    const val = e => e.value.trim();
+
+    if (!val($('[name=name]'))) msgs.push('1. 성명을 입력해 주세요.');
+
+    const area = $$('.area');
+    if (area.some(e => !val(e)) || dup(area.map(val))) { msgs.push('영역 순위(부장·담임·비담임)를 1·2·3순위로 겹치지 않게 모두 선택해 주세요.'); mark(area); }
+
+    const bj = bjSel.filter(e => !e.disabled);
+    const bjEmpty = bj.filter(e => !val(e));
+    const bjPicked = bj.map(val).filter(v => v && v !== NONE);
+    if (bjEmpty.length) { msgs.push('① 보직 교사 1~3순위를 모두 선택해 주세요. (희망하지 않으면 \'희망하지 않음\' 선택)'); mark(bjEmpty); }
+    if (dup(bjPicked)) { msgs.push('① 보직 교사: 같은 보직을 두 번 고르셨습니다.'); mark(bj); }
+
+    const gr = $$('.gr');
+    if (gr.some(e => !val(e)) || dup(gr.map(val))) { msgs.push('② 담임 학년 1~3순위를 겹치지 않게 모두 선택해 주세요.'); mark(gr); }
+
+    [['g1', '1군'], ['g2', '2군']].forEach(([cls, label]) => {
+      const sel = $$('.' + cls);
+      const vs = sel.map(val).filter(Boolean);
+      const missing = ['1', '2', '3'].filter(r => !vs.includes(r));
+      if (missing.length || dup(vs)) { msgs.push(`③ 비담임 ${label}: 1·2·3순위를 겹치지 않게 한 번씩 선택해 주세요.`); mark(sel); }
+    });
+
+    const box = $('#check');
+    if (!msgs.length) {
+      box.className = 'ok'; box.innerHTML = '✔ 필수 순위가 모두 채워졌습니다. 인쇄 후 서명하여 제출해 주세요.';
+    } else {
+      box.className = 'warn';
+      box.innerHTML = '⚠ 확인이 필요한 항목 (순위를 비우면 학교장에 위임한 것으로 간주됩니다)<ul>' + msgs.map(m => `<li>${m}</li>`).join('') + '</ul>';
+    }
+  }
+
+  function onChange(e) {
+    const n = e && e.target && e.target.name;
+    if (OUT[n]) {  // 계산값을 직접 고침 → 유지 (해당 칸을 모두 지우면 자동으로 복귀)
+      const k = OUT[n];
+      manual[k] = Object.keys(OUT).filter(f => OUT[f] === k).some(f => $(`[name=${f}]`).value.trim() !== '');
+    }
+    if (SRC[n]) manual[SRC[n]] = false;                          // 생년월일·발령일을 고침 → 다시 자동 계산
+    bjLock(); calc(); save(); validate();
+  }
+  fields.forEach(f => { f.addEventListener('input', onChange); f.addEventListener('change', onChange); });
+
+  $('#btnPrint').addEventListener('click', () => { setDate(); calc(); validate(); window.print(); });
+  $('#btnReset').addEventListener('click', () => {
+    if (!confirm('입력한 내용을 모두 지우고 처음부터 다시 입력할까요?')) return;
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    manual.age = false; manual.jw = false;
+    fields.forEach(f => { if (f.type === 'radio') f.checked = false; else f.value = ''; });
+    bjLock(); calc(); validate();
+  });
+
+  load(); bjLock(); setDate(); calc(); validate();
+})();
+</script>
+</body>
+</html>
