@@ -102,8 +102,6 @@
   table.in td.bt { border-top:0; } table.in td.bb { border-bottom:0; }
   table.in td.bl { border-left:0; } table.in td.br { border-right:0; }
   /* 비담임 오른쪽 안내 칸 */
-  td.tnote { font-size:10.5px; line-height:1.45; vertical-align:middle; padding:3px 5px; word-break:keep-all; }
-  td.tnote p { margin:3px 0 0; padding-left:0.8em; text-indent:-0.8em; }
   /* 원본의 사선 칸 */
   td.diag { background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cline x1='0' y1='0' x2='100' y2='100' stroke='black' stroke-width='1.2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") no-repeat; background-size:100% 100%; }
   /* 인쇄 시 '배경 그래픽' 설정을 꺼도 머리칸 색·사선이 나오도록 */
@@ -340,24 +338,18 @@
       <td class="c" colspan="4">( <select class="rk gr" name="gr3"><option></option><option>1</option><option>2</option><option>3</option></select> ) 학년</td>
     </tr>
 
-    <!-- ③ 비담임: 원본처럼 9개 팀 칸을 같은 너비로, 오른쪽 빈 칸은 사선 -->
+    <!-- ③ 희망부서: 1군 4개 + 2군 6개, 10칸을 같은 너비로 오른쪽 끝까지 -->
     <tr>
-      <td class="h" style="line-height:1.5">③ 비담임<br>(군별<br>3순위까지 기입)</td>
+      <td class="h" style="line-height:1.5">③ 희망부서<br>(각 군별<br>1,2,3순위 기입)</td>
       <td class="inner" colspan="16">
         <table class="in">
           <colgroup>
-            <col style="width:8.9%"><col style="width:8.9%"><col style="width:8.9%"><col style="width:8.9%">
-            <col style="width:8.35%"><col style="width:8.35%"><col style="width:8.35%"><col style="width:8.35%"><col style="width:8.35%">
-            <col>
+            <col style="width:10%"><col style="width:10%"><col style="width:10%"><col style="width:10%"><col style="width:10%">
+            <col style="width:10%"><col style="width:10%"><col style="width:10%"><col style="width:10%"><col style="width:10%">
           </colgroup>
           <tr>
             <td class="c bt bl" colspan="4"><b>1군</b></td>
-            <td class="c bt" colspan="5"><b>2군</b></td>
-            <td class="tnote bt br bb" rowspan="3">
-              <b>※ 작성 방법</b>
-              <p>· 1군: 1·2·3순위를 겹치지 않게 한 번씩 선택</p>
-              <p>· 2군: 1·2·3순위를 겹치지 않게 한 번씩 선택</p>
-            </td>
+            <td class="c bt br" colspan="6"><b>2군</b></td>
           </tr>
           <tr style="height:18mm">
             <td class="c tm bl">교무<br>기획</td>
@@ -369,6 +361,7 @@
             <td class="c tm">진로<br>진학<br>상담</td>
             <td class="c tm">미래<br>과학<br>정보</td>
             <td class="c tm">예체능<br>교육</td>
+            <td class="c tm br">학년부</td>
           </tr>
           <tr>
             <td class="c tm bl bb"><select class="rk g1" name="t1" data-team="교무기획"><option></option><option>1</option><option>2</option><option>3</option></select></td>
@@ -380,6 +373,7 @@
             <td class="c tm bb"><select class="rk g2" name="t7" data-team="진로진학상담"><option></option><option>1</option><option>2</option><option>3</option></select></td>
             <td class="c tm bb"><select class="rk g2" name="t8" data-team="미래과학정보"><option></option><option>1</option><option>2</option><option>3</option></select></td>
             <td class="c tm bb"><select class="rk g2" name="t9" data-team="예체능교육"><option></option><option>1</option><option>2</option><option>3</option></select></td>
+            <td class="c tm br bb"><select class="rk g2" name="t10" data-team="학년부"><option></option><option>1</option><option>2</option><option>3</option></select></td>
           </tr>
         </table>
       </td>
@@ -648,7 +642,7 @@
       const sel = $$('.' + cls);
       const vs = sel.map(val).filter(Boolean);
       const missing = ['1', '2', '3'].filter(r => !vs.includes(r));
-      if (missing.length || dup(vs)) { msgs.push(`③ 비담임 ${label}: 1·2·3순위를 겹치지 않게 한 번씩 선택해 주세요.`); mark(sel); }
+      if (missing.length || dup(vs)) { msgs.push(`③ 희망부서 ${label}: 1·2·3순위를 겹치지 않게 한 번씩 선택해 주세요.`); mark(sel); }
     });
 
     const box = $('#check');
